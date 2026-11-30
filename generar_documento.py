@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent
 NOTEBOOK = ROOT / "notebooks" / "Problema_Parqueadero_Supercentro.ipynb"
 DESTINO = ROOT / "Pineda_Jose_problemaParqueadero.docx"
 VIDEO_URL = "https://drive.google.com/file/d/1MDPHUXlAoEmtPZNl5Gt6Jkhkb99xIElz/view?usp=sharing"
+REPOSITORIO_URL = "https://github.com/jdcpa1978-IUD/PARQUEADERO-SUPERCENTRO"
 GRAFICAS = [
     "01_calentamiento.png",
     "02_media_acumulada.png",
@@ -100,11 +101,11 @@ def agregar_portada(documento):
     documento.add_page_break()
 
 
-def agregar_video(documento):
-    documento.add_heading("Video de sustentación", level=2)
+def agregar_enlace(documento, titulo, url):
+    documento.add_heading(titulo, level=2)
     parrafo = documento.add_paragraph()
     enlace = OxmlElement("w:hyperlink")
-    relacion = documento.part.relate_to(VIDEO_URL, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+    relacion = documento.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
     enlace.set(qn("r:id"), relacion)
     run = OxmlElement("w:r")
     propiedades = OxmlElement("w:rPr")
@@ -113,7 +114,7 @@ def agregar_video(documento):
     propiedades.append(estilo)
     run.append(propiedades)
     texto = OxmlElement("w:t")
-    texto.text = VIDEO_URL
+    texto.text = url
     run.append(texto)
     enlace.append(run)
     parrafo._p.append(enlace)
@@ -163,7 +164,8 @@ def main():
                 agregar_markdown(documento, datos["text/markdown"])
     if cantidad_imagenes != len(GRAFICAS):
         raise ValueError(f"Se esperaban {len(GRAFICAS)} gráficas y se encontraron {cantidad_imagenes}.")
-    agregar_video(documento)
+    agregar_enlace(documento, "Video de sustentación", VIDEO_URL)
+    agregar_enlace(documento, "Repositorio de GitHub", REPOSITORIO_URL)
     documento.save(DESTINO)
     print(f"Informe generado: {DESTINO} ({cantidad_imagenes} gráficas)")
 
